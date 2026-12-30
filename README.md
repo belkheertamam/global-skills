@@ -1,323 +1,93 @@
-# 🌍 Global Skills
+# Global Skills
 
-A **global, shared skills library** for AI-assisted development.  
-Install once. Use everywhere. Any IDE. Any project.
+Keep one local library of Markdown instructions for your coding agents. Each project gets a small path file, so you can update a debugging checklist once and use it across repositories.
 
----
+[Browse the library](#library) · [Try it locally](#quick-start) · [Write a personal skill](#personal-skills)
 
-## 🚩 The Problem
+## Library
 
-AI skills today are:
-- Duplicated across projects
-- Lost between tools
-- Hard to keep consistent
-- Painful to update
+| Directory | When to use it | Example |
+| --- | --- | --- |
+| [`core/`](core/) | Common practices you want an agent to consider by default | [Systematic debugging](core/systematic-debugging/SKILL.md) |
+| [`on_demand/`](on_demand/) | Instructions for a particular task or stack | [Python patterns](on_demand/python-patterns/SKILL.md) |
+| [`manual/`](manual/) | Only when you explicitly request a skill | Review the instructions and scope first |
+| [`user_custom/`](user_custom/) | Your own local versions of these three categories | A team's code review checklist |
 
-Every project ends up reinventing the same logic.
+The two Bash scripts set up paths. Your agent needs permission to read those paths and instructions for when to use them. Linking a project by itself won't change your editor's behavior.
 
----
+## Quick start
 
-## 💡 The Solution
+Use Git and Bash on Linux, macOS, or Windows with WSL or Git Bash. Run all commands in the same shell.
 
-**Global Skills** introduces a single, stable skills library:
+### 1. Clone the library once
 
-- One global location on your computer
-- Linked to projects (not copied)
-- Shared across all IDEs and tools
-- Updated once, applied everywhere
-
-> Think of it as **global AI memory** for your system.
-
----
-
-## 🧠 How It Works
-
-![Global Skills – one shared skills brain](./assets/global-skills-diagram.png)
-
-### How this works (in simple terms)
-
-1. Download Global Skills **once** to your computer.
-2. Activate it so it becomes available everywhere.
-3. Link any project you want to it (Cursor, Antigravity, any IDE).
-4. All projects share the same skills automatically.
-
-One shared skills brain.  
-All projects connect to it.
-
----
-
-## 📊 Automatic Skill Usage Tracking
-
-Global Skills includes a built-in mechanism that **automatically records which skills are actually used** while you work.
-
-### What happens behind the scenes
-
-- From the **very first prompt**, a background skill called **Skill Usage Documenter** runs silently
-- It detects which global skills are activated by the AI
-- It automatically creates and maintains a file called:
-
-
-`skills-usage-document.md`
-
-
-### Where can I find it?
-
-- The file is created **inside your project**
-- You can open it at any time to see which skills were used
-- History is preserved and never rewritten
-
-This turns Global Skills into a **measurable and observable system**, not a black box.
-
----
-
-## 🗂 Folder Structure
-
-```
-global-skills/
-├─ core/          # Always active, safe skills
-├─ on_demand/     # Auto-used by context
-├─ manual/        # Explicit-only, never auto
-├─ user_custom/   # Personal local skills (ignored by git)
-│  ├─ core/
-│  ├─ on_demand/
-│  └─ manual/
-├─ scripts/
-├─ assets/
-│  └─ global-skills-diagram.png
-└─ README.md
-```
-
----
-
-## 🧩 Skill Categories
-
-| Category     | Behavior                  | Safety |
-|--------------|---------------------------|--------|
-| core         | Always active             | ✅ Safe |
-| on_demand    | Triggered by context      | ✅ Safe |
-| manual       | Explicit invocation only  | ⚠️ Risk |
-| user_custom  | Local personal extensions | 🧪 User |
-
----
-
-## ⚙️ Installation (Linux / macOS / Windows)
-
-### 1️⃣ Clone
-
-**Linux / macOS (Terminal):**
 ```bash
 git clone https://github.com/belkheertamam/global-skills.git "$HOME/.global-skills"
+export GLOBAL_SKILLS_DIR="$HOME/.global-skills"
 ```
 
-**Windows (PowerShell):**
-```powershell
-git clone https://github.com/belkheertamam/global-skills.git "$env:USERPROFILE\.global-skills"
-```
+To keep the variable across sessions, add the `export` line to your shell profile. For Bash, the optional [installer](scripts/install.sh) can add or update it in `~/.bashrc` or `~/.bash_profile`. For Zsh, use `~/.zshrc`.
 
----
-
-### 2️⃣ Install
-
-**Linux / macOS:**
-```bash
-bash "$HOME/.global-skills/scripts/install.sh"
-```
-
-**Windows (WSL or Git Bash recommended):**
-```bash
-bash "$HOME/.global-skills/scripts/install.sh"
-```
-
-> Windows users are recommended to use **WSL** or **Git Bash** for full compatibility.
-
----
-
-### 3️⃣ Reload your shell
-
-**Linux / macOS:**
-```bash
-source ~/.bashrc
-```
-# or
-```
-source ~/.zshrc
-```
-
-**Windows (WSL / Git Bash):**
-```bash
-source ~/.bashrc
-```
-
----
-
-### 4️⃣ Verify
-
-**Linux / macOS:**
-```bash
-echo $GLOBAL_SKILLS_DIR
-```
-
-**Windows (PowerShell):**
-```powershell
-echo $env:GLOBAL_SKILLS_DIR
-```
-
-Expected output:
-
-`~/.global-skills`
-
----
-
-## 🔗 Using Global Skills in a Project
+### 2. Try a disposable project
 
 ```bash
-cd <your-project>
+demo="$(mktemp -d)"
+(
+  cd "$demo" || exit 1
+  bash "$GLOBAL_SKILLS_DIR/scripts/link-project-to-global-skills.sh" &&
+  grep -Fx "GLOBAL_CORE=\"$GLOBAL_SKILLS_DIR/core\"" .global-skills.env &&
+  test -d "$GLOBAL_SKILLS_DIR/user_custom/manual" &&
+  echo "Link verified"
+)
+```
+
+Look for `Link verified`. The [linker](scripts/link-project-to-global-skills.sh) writes one file in the demo directory, `.global-skills.env`. It contains absolute paths to the shared library and your personal folders. No skill files are copied into the project.
+
+### 3. Link a real project
+
+From the project root, add `.global-skills.env` to your project's `.gitignore` or local Git exclude file. The paths are specific to your machine. **Running the linker again replaces this file**, so review any existing copy first.
+
+```bash
 bash "$GLOBAL_SKILLS_DIR/scripts/link-project-to-global-skills.sh"
 ```
 
-This creates:
+Give your agent a concrete first task. For example, in a tool that can read local files outside the workspace, try this prompt.
 
-`.global-skills.env`
+> Read `.global-skills.env` as a list of paths. Open `code-review-checklist/SKILL.md` under `GLOBAL_CORE` and use it to review my current diff. Report findings with file and line references. Leave files unchanged. Tell me if the checklist is inaccessible.
 
----
+<details>
+<summary>Reusable instructions for a project</summary>
 
-## 🧠 Required Initial Prompt (Important)
+> Read the paths in `.global-skills.env`. Consider core guidance by default. Load on-demand guidance when it fits the task. Use manual skills only when I explicitly ask. Respect project rules and ask before making changes outside the task. Tell me which files you actually consulted.
 
-Paste **once**, as the **first message** in your AI session:
+If you want a usage history, ask the agent to follow the [usage documenter](core/skills-usage-documenter/skill.md). It describes how to maintain `skills-usage-document.md` in the project root. Entries depend on what the agent observes and may include inferred usage.
 
-```text
-This project is explicitly linked to a global skills system via `.global-skills.env`.
+</details>
 
-Global skills are part of the project’s native reasoning baseline.
-Core skills are always active.
-On-demand skills activate by context.
-Manual skills must never be used unless explicitly requested.
+## Personal skills
 
-The Skills Usage Documenter runs silently from the first prompt.
-It tracks actual skill usage and updates `skills-usage-document.md` without rewriting history.
+Add a Markdown file such as `user_custom/on_demand/release-review/SKILL.md` in the library. New files under `user_custom/` are ignored by Git. Keep a separate backup of anything you rely on.
 
-Global skills behave as native project memory for the entire session.
-```
----
+```markdown
+# Release review
 
-## ⚠️ User-Specific File (`.global-skills.env`)
-
-The file `.global-skills.env` contains **machine-specific paths**
-(e.g. your home directory on Linux, macOS, or Windows).
-
-If your project uses Git and you do **not** want to commit local paths,
-add this line to your project’s `.gitignore`:
-
-```
-.global-skills.env
-```
----
-
-## 🤖 Alternative: Ask an AI Agent to Update `.gitignore`
-
-You may copy and paste the prompt below into your IDE’s AI agent
-(Cursor, Anti-Gravity, etc.):
-
-```text
-This project uses Global Skills.
-
-The file `.global-skills.env` contains machine-specific paths and must not be committed.
-
-Task:
-- If this project uses Git and a `.gitignore` file exists, add:
-  .global-skills.env
-- If `.gitignore` does not exist, ask before creating it.
-
-Rules:
-- Do not commit anything.
-- Do not modify any other files.
-
-Report what you changed.
+Use when reviewing a proposed release.
+- Find the change that would be hardest to roll back.
+- Name one check that would catch a regression.
+- Report missing evidence before recommending a rollout.
 ```
 
----
-
-## 🔄 Updating Global Skills
+## Updates
 
 ```bash
-cd "$GLOBAL_SKILLS_DIR"
-git pull
+git -C "$GLOBAL_SKILLS_DIR" pull --ff-only
 ```
 
-No reinstall.  
-No relinking.  
-All projects update automatically.
+Projects reference the same checkout, so review incoming changes before using updated instructions. Relink if you move the library. Check individual skill folders for attribution and license terms.
 
----
+<details>
+<summary>How the shared checkout fits together</summary>
 
-## 🧩 Create a Custom Skill (No Coding Required)
+![Several projects reading instructions from one local library](assets/global-skills-diagram.png)
 
-You can create your own local skills without writing code or touching this repository.
-
-Use your IDE AI agent (Cursor, Anti-gravity, etc.) and paste the prompt below.
-The agent will create the skill for you inside `user_custom`.
-
-```text
-You are working in a project linked to Global Skills.
-
-Your task is to create a NEW local custom skill.
-
-================================================
-USER INPUTS — FILL THESE ONLY
-================================================
-
-Skill name:
-<WRITE THE SKILL NAME HERE>
-
-Category (KEEP ONE, DELETE THE OTHER TWO):
-- core
-- on_demand
-- manual
-
-What the skill does:
-<DESCRIBE IN SIMPLE WORDS WHAT YOU WANT>
-
-Optional (if you want):
-- Extra rules or notes
-- Examples
-- Attach a file that describes the skill (use it as reference)
-
-================================================
-DO NOT CHANGE ANYTHING BELOW
-================================================
-
-Rules:
-1) Create the skill at:
-   $GLOBAL_SKILLS_DIR/user_custom/<category>/<skill_name>/
-
-2) Create a file named:
-   SKILL.md
-
-3) Structure SKILL.md with:
-   - Purpose
-   - When to use
-   - What it does
-   - Rules
-   - Examples (if any)
-
-4) If the folder already exists, create a new one with -v2 (do not overwrite).
-
-5) Do NOT modify anything outside user_custom.
-
-After creation:
-- Show the created path
-- Show the full SKILL.md content
-- Confirm no other files were modified
-- Create the files on disk
-```
-
----
-
-## 📌 Summary
-
-- Install once
-- Link projects
-- Update globally
-- Zero duplication
-- Clean structure
-- Full control
+</details>
